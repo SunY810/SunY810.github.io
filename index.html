@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>贷款资质预评估（客户填写）</title>
+<style>
+  :root{
+    --navy:#1f3864; --navy2:#2f5597; --gold:#c9a227;
+    --bg:#f4f6fa; --card:#fff; --line:#e6eaf2;
+    --ink:#1b2333; --ink2:#5b6577; --ink3:#8d97a8;
+    --yellow:#fff8e1; --blue:#eaf1fb; --ok:#1e8e5a; --warn:#c9721f; --bad:#c0392b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:600px;margin:0 auto;padding:0 0 120px}
+  header{background:linear-gradient(160deg,#1f3864 0%,#2f5597 100%);color:#fff;padding:22px 18px 18px;
+    border-radius:0 0 20px 20px;position:relative}
+  header .kicker{font-size:12px;letter-spacing:.14em;opacity:.72;margin-bottom:6px}
+  header h1{margin:0;font-size:21px;font-weight:700;letter-spacing:.01em}
+  header p{margin:8px 0 0;font-size:13px;opacity:.85;line-height:1.6}
+  .prog{margin-top:14px;height:6px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:#ffd66b;border-radius:99px;transition:width .3s}
+  .prog-txt{font-size:11.5px;opacity:.8;margin-top:6px}
+  .card{background:var(--card);margin:12px;border-radius:16px;box-shadow:0 1px 3px rgba(20,30,60,.06);overflow:hidden}
+  .card h2{margin:0;padding:14px 16px;font-size:15px;font-weight:700;color:var(--navy);
+    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .card h2 em{font-style:normal;font-size:11px;font-weight:500;color:#fff;background:var(--navy2);
+    border-radius:99px;padding:2px 8px}
+  .card h2 span{margin-left:auto;font-size:11.5px;font-weight:400;color:var(--ink3)}
+  .fld{padding:12px 16px;border-bottom:1px solid #f1f4f9}
+  .fld:last-child{border-bottom:none}
+  .fld label{display:block;font-size:13.5px;color:var(--ink);margin-bottom:7px;font-weight:500}
+  .fld label .req{color:var(--bad);margin-left:2px}
+  .fld .hint{font-size:11.5px;color:var(--ink3);margin-top:6px;line-height:1.5}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;padding:11px 12px;font-size:16px;color:var(--ink);background:var(--yellow);
+    border:1px solid #f0e2b8;border-radius:10px;outline:none;font-family:inherit;appearance:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold);background:#fffdf5;
+    box-shadow:0 0 0 3px rgba(201,162,39,.13)}
+  input.err,select.err{border-color:var(--bad);background:#fdf2f0}
+  select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%238d97a8' stroke-width='1.6' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:#fafbfd;
+    font-size:13.5px;color:var(--ink2);cursor:pointer;transition:.15s}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:500}
+  .row2{display:flex;gap:10px}
+  .row2>div{flex:1}
+  .unit{position:relative}
+  .unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink3)}
+  .unit input{padding-right:42px}
+  .note{background:var(--blue);color:#2b4a7d;font-size:12.5px;padding:11px 14px;border-radius:10px;margin:12px;line-height:1.6}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    display:flex;gap:10px;max-width:600px;margin:0 auto}
+  .btn{flex:1;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:600;
+    font-family:inherit;cursor:pointer;transition:.15s}
+  .btn-main{background:linear-gradient(160deg,#1f3864,#2f5597);color:#fff;box-shadow:0 4px 14px rgba(31,56,100,.28)}
+  .btn-main:active{transform:translateY(1px)}
+  .btn-ghost{background:#eef2f9;color:var(--navy);flex:0 0 96px}
+  /* 结果页 */
+  #result{display:none}
+  .score{background:linear-gradient(160deg,#1f3864,#2f5597);color:#fff;margin:12px;border-radius:16px;padding:20px 18px}
+  .score .lab{font-size:12px;opacity:.78;letter-spacing:.1em}
+  .score .big{font-size:34px;font-weight:700;margin:6px 0 2px;line-height:1.15}
+  .score .big small{font-size:14px;font-weight:500;opacity:.8}
+  .score .sub{font-size:13px;opacity:.88;margin-top:6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin:12px;border-radius:14px;overflow:hidden}
+  .cell{background:#fff;padding:13px 14px}
+  .cell .k{font-size:11.5px;color:var(--ink3);margin-bottom:4px}
+  .cell .v{font-size:17px;font-weight:700;color:var(--navy)}
+  .cell .v.ok{color:var(--ok)}.cell .v.warn{color:var(--warn)}.cell .v.bad{color:var(--bad)}
+  .verdict{background:#fff;margin:12px;border-radius:14px;padding:16px;font-size:14px;line-height:1.75}
+  .verdict b{color:var(--navy)}
+  .verdict .tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;margin-bottom:10px;font-weight:600}
+  .tag-a{background:#e6f5ec;color:#1e8e5a}.tag-b{background:#fdf1e0;color:#b06a10}
+  .tag-c{background:#fbe9e7;color:#b8352a}.tag-d{background:#f3e8ff;color:#6b34a8}
+  pre#payload{white-space:pre-wrap;word-break:break-all;background:#fff;border:1px dashed #cdd6e6;
+    border-radius:12px;padding:14px;margin:12px;font-size:12.5px;line-height:1.7;color:#33405a;max-height:260px;overflow:auto}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:rgba(24,32,48,.93);
+    color:#fff;font-size:13.5px;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  footer.legal{padding:6px 18px 30px;font-size:11.5px;color:var(--ink3);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">LOAN PRE-ASSESSMENT</div>
+    <h1>贷款资质预评估</h1>
+    <p>填完大约 3 分钟，马上能看到一份初步判断。<br>不确定的项目留空就好，不用纠结。</p>
+    <div class="prog"><i id="progBar"></i></div>
+    <div class="prog-txt" id="progTxt">已完成 0%</div>
+  </header>
+
+  <div id="form"></div>
+
+  <div class="note">
+    <b>为什么问这些？</b><br>
+    银行看的是「认定收入、月供占比、征信查询和信用卡使用率」这几项。填得越准，这份判断越接近真实审批结果。
+  </div>
+
+  <div class="note" style="background:#f7f4ea;color:#7a6a3d">
+    资料只保存在你这台手机上，点「生成」之前不会上传到任何地方。
+    请不要填写身份证号、银行卡号和完整手机号。
+  </div>
+
+  <footer class="legal">
+    本页由你的贷款顾问提供，结果仅为初步测算，最终额度、利率与期限以银行审批为准。
+  </footer>
+</div>
+
+<div class="bar" id="bar">
+  <button class="btn btn-ghost" id="btnReset">清空</button>
+  <button class="btn btn-main" id="btnGo">生成初步评估</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== 结果视图 ===== -->
+<div class="wrap" id="result">
+  <div class="score">
+    <div class="lab">按你填写的信息初步测算</div>
+    <div class="big" id="rTotal">—</div>
+    <div class="sub" id="rTotalSub"></div>
+  </div>
+
+  <div class="grid">
+    <div class="cell"><div class="k">银行认定的月收入</div><div class="v" id="rInc">—</div></div>
+    <div class="cell"><div class="k">月供占收入比</div><div class="v" id="rDsr">—</div></div>
+    <div class="cell"><div class="k">每月还款合计</div><div class="v" id="rM">—</div></div>
+    <div class="cell"><div class="k">需求满足度</div><div class="v" id="rFit">—</div></div>
+  </div>
+
+  <div class="verdict" id="rVerdict"></div>
+
+  <div class="note">
+    把下面这段发给顾问，他就能核对细节、给出具体方案：
+  </div>
+  <pre id="payload"></pre>
+
+  <footer class="legal" style="padding-bottom:120px">
+    以上为初步测算，不构成任何承诺。正式方案需要核对征信报告后确定。
+  </footer>
+</div>
+
+<div class="bar" id="bar2" style="display:none">
+  <button class="btn btn-ghost" id="btnBack">返回修改</button>
+  <button class="btn btn-main" id="btnCopy">复制，发给顾问</button>
+</div>
+
+<script>
+/* ================= 表单配置 ================= */
+const GROUPS = [
+  { t:"一、基本信息", hint:"4 项", fields:[
+    {id:"name",  label:"怎么称呼你", type:"text", ph:"张先生 / 李女士", required:true},
+    {id:"phone", label:"手机号后 4 位", type:"text", ph:"0421", hint:"只填后 4 位，方便顾问对上你的资料"},
+    {id:"city",  label:"所在城市 / 区县", type:"text", ph:"呼和浩特市 赛罕区"},
+    {id:"age",   label:"年龄", type:"number", ph:"35", unit:"岁", required:true},
+    {id:"marry", label:"婚姻状况", type:"chips", opts:["未婚","已婚","离异","丧偶"]},
+    {id:"job",   label:"职业类型", type:"chips", opts:["单位上班","个体经营","企业主/股东","自由职业","农户"], required:true},
+    {id:"unitcd",label:"单位性质", type:"chips", opts:["机关/事业","国企","上市公司","民营/私营","无固定单位"]},
+    {id:"ind",   label:"行业 / 单位名称", type:"text", ph:"制造业 · 某某公司"}
+  ]},
+  { t:"二、收入", hint:"按税前月均填", fields:[
+    {id:"wage",  label:"每月打卡工资", type:"number", ph:"9000", unit:"元", required:true,
+     hint:"近 6–12 个月工资到账的平均数"},
+    {id:"bonus", label:"年终奖 / 提成（全年）", type:"number", ph:"20000", unit:"元/年"},
+    {id:"other", label:"其他稳定月收入", type:"number", ph:"0", unit:"元",
+     hint:"房租、分红、长期兼职；要有合同或银行入账记录"},
+    {id:"hfbase",label:"公积金缴存基数", type:"number", ph:"8000", unit:"元",
+     hint:"公积金 App 里能查到。银行常把它当成你的「认定工资」"}
+  ]},
+  { t:"三、现有负债", hint:"每月要还多少", fields:[
+    {id:"m_house", label:"房贷月供", type:"number", ph:"0", unit:"元"},
+    {id:"m_car",   label:"车贷月供", type:"number", ph:"0", unit:"元"},
+    {id:"m_credit","label":"信用贷 / 消费贷月供", type:"number", ph:"0", unit:"元"},
+    {id:"m_wang",  label:"网贷 / 消费金融月供", type:"number", ph:"0", unit:"元",
+     hint:"花呗分期、借呗、京东金条、各类消费金融都算"},
+    {id:"cc_used", label:"信用卡已用额度（合计）", type:"number", ph:"0", unit:"元",
+     hint:"征信报告上的「已用额度」，不是本月账单"},
+    {id:"cc_total",label:"信用卡总额度（合计）", type:"number", ph:"0", unit:"元"},
+    {id:"nonbank", label:"网贷 / 消费金融在贷笔数", type:"number", ph:"0", unit:"笔"},
+    {id:"guar",    label:"对外担保余额", type:"number", ph:"0", unit:"元"}
+  ]},
+  { t:"四、征信情况", hint:"照报告填，不确定留空", fields:[
+    {id:"q3",  label:"近 3 个月贷款审批查询次数", type:"number", ph:"3", unit:"次",
+     hint:"征信报告最后一页，「贷款审批」「信用卡审批」都算"},
+    {id:"q1",  label:"近 1 个月查询次数", type:"number", ph:"1", unit:"次"},
+    {id:"od",  label:"近 2 年逾期次数", type:"number", ph:"0", unit:"次"},
+    {id:"l3l6",label:"是否出现过「连三累六」", type:"chips", opts:["是","否","不清楚"],
+     hint:"连续 3 个月没还，或 2 年内累计 6 次逾期"},
+    {id:"now", label:"当前是否有逾期未还", type:"chips", opts:["是","否","不清楚"]},
+    {id:"bad", label:"是否有呆账 / 代偿 / 核销", type:"chips", opts:["是","否","不清楚"]},
+    {id:"court",label:"是否被法院执行 / 失信", type:"chips", opts:["是","否","不清楚"]}
+  ]},
+  { t:"五、房产（没有可跳过）", hint:"选填", fields:[
+    {id:"h_type",label:"房产类型", type:"chips", opts:["住宅","公寓","商铺/写字楼","无房产"]},
+    {id:"h_val", label:"房产大概值多少", type:"number", ph:"800000", unit:"元",
+     hint:"参考同小区近 3 个月成交价，估个数就行"},
+    {id:"h_loan",label:"现有按揭余额", type:"number", ph:"200000", unit:"元"}
+  ]},
+  { t:"六、资金需求", fields:[
+    {id:"need",  label:"需要多少钱", type:"number", ph:"300000", unit:"元", required:true},
+    {id:"years", label:"希望用几年", type:"number", ph:"3", unit:"年", required:true},
+    {id:"purpose",label:"资金用途", type:"chips", opts:["经营周转","装修","教育","购车","置换高息负债","其他"], required:true,
+     hint:"买房、炒股这类用途银行不受理"},
+    {id:"urgent",label:"是否 3 天内就要用", type:"chips", opts:["是","否"]},
+    {id:"cap",   label:"每月最多能承受还多少", type:"number", ph:"5000", unit:"元"}
+  ]}
+];
+
+/* ================= 渲染 ================= */
+const state = {};
+const formEl = document.getElementById("form");
+
+GROUPS.forEach((g, gi) => {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.innerHTML = `<h2><em>${gi+1}</em>${g.t}${g.hint?`<span>${g.hint}</span>`:""}</h2>`;
+  g.fields.forEach(f => {
+    const d = document.createElement("div");
+    d.className = "fld";
+    if (f.type === "chips") {
+      d.innerHTML = `<label>${f.label}${f.required?'<i class="req">*</i>':""}</label>
+        <div class="chips" data-id="${f.id}">
+          ${f.opts.map(o=>`<button type="button" class="chip" data-v="${o}">${o}</button>`).join("")}
+        </div>${f.hint?`<div class="hint">${f.hint}</div>`:""}`;
+      d.querySelectorAll(".chip").forEach(b => {
+        b.onclick = () => {
+          const on = b.classList.contains("on");
+          d.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+          if (!on) { b.classList.add("on"); state[f.id] = b.dataset.v; }
+          else delete state[f.id];
+          refresh();
+        };
+      });
+    } else {
+      const t = f.type === "number" ? "number" : "text";
+      d.innerHTML = `<label>${f.label}${f.required?'<i class="req">*</i>':""}</label>
+        <div class="unit">
+          <input id="i_${f.id}" type="${t}" ${f.type==="number"?'inputmode="decimal"':""}
+                 placeholder="${f.ph||""}" autocomplete="off">
+          ${f.unit?`<span>${f.unit}</span>`:""}
+        </div>${f.hint?`<div class="hint">${f.hint}</div>`:""}`;
+      const inp = d.querySelector("input");
+      inp.addEventListener("input", () => {
+        if (inp.value.trim() === "") delete state[f.id];
+        else state[f.id] = inp.value.trim();
+        inp.classList.remove("err");
+        refresh();
+      });
+    }
+    card.appendChild(d);
+  });
+  formEl.appendChild(card);
+});
+
+function num(k){ const v = parseFloat(state[k]); return isFinite(v) ? v : 0; }
+
+const REQ = ["name","age","job","wage","need","years","purpose"];
+function refresh(){
+  const done = REQ.filter(k => state[k] !== undefined && state[k] !== "").length;
+  const extra = Object.keys(state).length;
+  const p = Math.min(100, Math.round((done / REQ.length) * 80 + Math.min(20, extra)));
+  document.getElementById("progBar").style.width = p + "%";
+  document.getElementById("progTxt").textContent =
+    done < REQ.length ? `还有 ${REQ.length - done} 项必填 · 已完成 ${p}%` : `必填已填完 · 可以生成了`;
+}
+
+/* ================= 计算 ================= */
+function compute(){
+  const wage = num("wage"), hf = num("hfbase"), other = num("other"), bonus = num("bonus");
+  const useInc = Math.max(wage, hf) || (other + bonus/12);
+  const ccM = Math.round(num("cc_used") * 0.1);
+  const m = num("m_house") + num("m_car") + num("m_credit") + num("m_wang") + ccM;
+  const dsr = useInc > 0 ? m / useInc : 0;
+  const cap50 = useInc * 0.5;
+  const n = Math.max(1, num("years")) * 12;
+  const r = 0.045 / 12;
+  const spread = cap50 - m;
+  let space = 0;
+  if (spread > 0) space = Math.round(spread * (1 - Math.pow(1 + r, -n)) / r / 1000) * 1000;
+  const mort = Math.max(0, Math.round((num("h_val") * 0.7 - num("h_loan")) / 1000) * 1000);
+  const total = Math.max(space, mort);
+  const need = num("need");
+  const fit = need > 0 ? total / need : 0;
+  const hard = (state.bad === "是") || (state.court === "是");
+  const soft = (state.now === "是") || (state["l3l6"] === "是") || (num("od") >= 3);
+  const overQuery = num("q3") >= 6;
+  const ccHigh = num("cc_total") > 0 && num("cc_used") / num("cc_total") > 0.8;
+  let grade = "A";
+  if (hard) grade = "D";
+  else if (soft || dsr > 0.7) grade = "C";
+  else if (overQuery || ccHigh || dsr > 0.5 || num("nonbank") >= 3) grade = "B";
+  return {inc: useInc, m, dsr, cap50, space, mort, total, need, fit, grade, ccHigh, overQuery, spread};
+}
+
+const yuan = v => (v >= 10000 ? (v/10000).toFixed(v % 10000 === 0 ? 0 : 1) + " 万" : Math.round(v).toString());
+const money = v => Math.round(v).toLocaleString("zh-CN");
+
+/* ================= 生成结果 ================= */
+function generate(){
+  let bad = null;
+  REQ.forEach(k => {
+    if (state[k] === undefined || state[k] === "") {
+      const el = document.querySelector(`[data-id="${k}"]`) ||
+                 document.getElementById("i_" + k);
+      if (el && el.tagName === "INPUT") el.classList.add("err");
+      if (!bad) bad = k;
+    }
+  });
+  if (bad) {
+    const el = document.getElementById("i_" + bad) || document.querySelector(`[data-id="${bad}"]`);
+    if (el) el.scrollIntoView({behavior:"smooth", block:"center"});
+    toast("还有必填项没填：请把带 * 的项目补齐");
+    return;
+  }
+  const R = compute();
+
+  document.getElementById("rTotal").innerHTML =
+    R.total > 0 ? `${yuan(R.total)} <small>元左右</small>` : `暂时算不出 <small>先看下面</small>`;
+  document.getElementById("rTotalSub").textContent = R.total > 0
+    ? `按你的收入和负债，这是目前比较稳妥的额度量级（不是承诺）`
+    : `月供已经比较满或者资料不足，先看下面的建议`;
+
+  document.getElementById("rInc").textContent = R.inc ? money(R.inc) + " 元" : "—";
+  const dEl = document.getElementById("rDsr");
+  dEl.textContent = R.inc ? (R.dsr * 100).toFixed(1) + "%" : "—";
+  dEl.className = "v " + (R.dsr > 0.7 ? "bad" : R.dsr > 0.5 ? "warn" : "ok");
+  document.getElementById("rM").textContent = R.m ? money(R.m) + " 元" : "0 元";
+  const fEl = document.getElementById("rFit");
+  fEl.textContent = R.need > 0 && R.total > 0 ? Math.round(R.fit * 100) + "%" : "—";
+  fEl.className = "v " + (R.fit >= 1 ? "ok" : R.fit > 0.6 ? "warn" : "bad");
+
+  const map = {
+    A: ["tag-a", "条件基本齐", "按现在的资料，走银行正常渠道是有空间的。"],
+    B: ["tag-b", "需要挑一挑产品", "不是不能做，是能做的产品有范围，得先优化两三项再报。"],
+    C: ["tag-c", "先处理再申请", "现在直接报容易被拒，先把卡点解决掉，成功率会高很多。"],
+    D: ["tag-d", "暂时做不了", "有比较硬的记录在，需要先处理完才能再申请。"]
+  };
+  const [cls, title] = map[R.grade];
+  const tips = [];
+  if (R.inc === 0) tips.push("收入没填完整，银行没法算你的还款能力");
+  if (R.dsr > 0.7) tips.push(`月供已经占认定的收入 <b>${(R.dsr*100).toFixed(0)}%</b>，超过 70% 基本批不下来，先降月供或拉长期限`);
+  else if (R.dsr > 0.5) tips.push(`月供占收入 <b>${(R.dsr*100).toFixed(0)}%</b>，处在偏高区间，选产品要谨慎`);
+  if (R.ccHigh) tips.push("信用卡使用率超过 80%，先还掉一部分（降到 50% 以下）比什么都管用");
+  if (R.overQuery) tips.push("近 3 个月查询偏多，建议静养 3 个月再申请，别再随手点网贷额度");
+  if (num("nonbank") >= 3) tips.push("网贷笔数偏多，结清并注销额度后再报，通过率差别很大");
+  if (R.need > 0 && R.total > 0 && R.fit < 1) tips.push(`缺口大约 <b>${money(R.need - R.total)} 元</b>，可以考虑补抵押物、增加共同借款人或适当降额`);
+  if (!tips.length) tips.push("资料比较干净，可以直接进入正式方案环节");
+  document.getElementById("rVerdict").innerHTML =
+    `<span class="tag ${cls}">${title}</span><br>` + tips.map(t => "· " + t).join("<br>");
+
+  document.getElementById("payload").textContent = buildText();
+  document.getElementById("form").style.display = "none";
+  document.getElementById("bar").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("bar2").style.display = "flex";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function buildText(){
+  const L = ["【贷款预评估 · 客户填写】"];
+  GROUPS.forEach(g => {
+    g.fields.forEach(f => {
+      const v = state[f.id];
+      if (v === undefined || v === "") return;
+      L.push(`${f.label.replace(/（.*?）/g,"")}：${v}`);
+    });
+  });
+  L.push("——客户自助填写，供初步评估");
+  return L.join("\n");
+}
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("on"), 2200);
+}
+
+document.getElementById("btnGo").onclick = generate;
+document.getElementById("btnBack").onclick = () => {
+  document.getElementById("result").style.display = "none";
+  document.getElementById("bar2").style.display = "none";
+  document.getElementById("form").style.display = "block";
+  document.getElementById("bar").style.display = "flex";
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+document.getElementById("btnReset").onclick = () => location.reload();
+document.getElementById("btnCopy").onclick = async () => {
+  const txt = buildText();
+  try {
+    await navigator.clipboard.writeText(txt);
+    toast("已复制，去微信粘贴发给顾问就行");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("已复制，去微信粘贴发给顾问"); }
+    catch (e2) { toast("长按上面那段文字复制即可"); }
+    document.body.removeChild(ta);
+  }
+};
+refresh();
+</script>
+</body>
+</html>
